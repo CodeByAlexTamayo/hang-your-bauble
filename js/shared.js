@@ -45,6 +45,56 @@ export const BAUBLES = RAW.map(([color, x, y, r], i) => ({
 }));
 export const SLOTS = BAUBLES.filter(b => b.open);
 
+// ---------- Phone -> big screen relay (prototype) ----------
+// ntfy.sh is a free public message relay: no account needed. Each big screen
+// gets its own random channel name, carried in the QR code (?t=...).
+// Drawings sent this way are kept by ntfy.sh for a few hours. For the real
+// event this is replaced by our own backend (e.g. Supabase).
+const RELAY = 'https://ntfy.sh';
+
+export function screenTopic() {
+  let t = localStorage.getItem('hyb-topic');
+  if (!t) {
+    t = 'hyb-' + Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join('');
+    localStorage.setItem('hyb-topic', t);
+  }
+  return t;
+}
+
+export async function sendToScreen(topic, blob, meta) {
+  const res = await fetch(`${RELAY}/${encodeURIComponent(topic)}`, {
+    method: 'PUT',
+    body: blob,
+    headers: { Filename: 'bauble.png', Message: encodeURIComponent(JSON.stringify(meta)) },
+  });
+  if (!res.ok) throw new Error('Relay answered ' + res.status);
+}
+
+export function listenForBaubles(topic, onBauble, onStatus) {
+  // Shared between screens in the same browser, so a drawing is placed only once.
+  const seenList = () => JSON.parse(localStorage.getItem('hyb-seen') || '[]');
+  const seen = { has: (id) => seenList().includes(id) };
+  const remember = (id) => localStorage.setItem('hyb-seen', JSON.stringify([...seenList(), id].slice(-200)));
+  // since=30m catches drawings sent while the screen was reloading.
+  const es = new EventSource(`${RELAY}/${encodeURIComponent(topic)}/sse?since=30m`);
+  es.onopen = () => onStatus?.('live');
+  es.onerror = () => onStatus?.('reconnecting');
+  es.onmessage = async (e) => {
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.event !== 'message' || !m.attachment || seen.has(m.id)) return;
+    remember(m.id);
+    let meta = {};
+    try { meta = JSON.parse(decodeURIComponent(m.message || '')); } catch {}
+    let img = m.attachment.url;
+    try { // keep a copy so the tree survives a reload after the relay forgets it
+      const blob = await (await fetch(img)).blob();
+      img = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
+    } catch {}
+    onBauble({ img, name: meta.name, color: meta.color });
+  };
+  return es;
+}
+
 const KEY = 'hang-your-bauble-v1';
 const RESERVE_MS = 5 * 60 * 1000;
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('hang-your-bauble') : null;
@@ -68,6 +118,22 @@ export const Store = {
     return slot;
   },
   release(id) { const s = read(); delete s.reserved[id]; write(s); },
+  // Big screen side: put an incoming drawing on a free bauble, preferring its own colour.
+  // When the tree is full, the oldest drawing makes room.
+  place(img, name, color) {
+    const s = read();
+    const free = SLOTS.filter(b => !s.filled[b.id]);
+    const same = free.filter(b => b.color === color);
+    let slot = (same.length ? same : free)[Math.floor(Math.random() * (same.length || free.length))];
+    if (!slot) {
+      const oldest = Object.entries(s.filled).sort((a, b) => a[1].t - b[1].t)[0][0];
+      slot = SLOTS.find(b => b.id === oldest);
+    }
+    s.filled[slot.id] = { img, name: (name || '').trim().slice(0, 24), t: Date.now() };
+    write(s);
+    channel?.postMessage({ type: 'hung', id: slot.id }); // other screens in this browser animate too
+    return slot.id;
+  },
   hang(id, img, name) {
     const s = read();
     delete s.reserved[id];
@@ -76,6 +142,11 @@ export const Store = {
     channel?.postMessage({ type: 'hung', id });
   },
   reset() { write({ filled: {}, reserved: {} }); channel?.postMessage({ type: 'reset' }); },
+  random() {
+    const s = read();
+    const free = SLOTS.filter(b => !s.filled[b.id] && !s.reserved[b.id]);
+    return (free.length ? free : SLOTS)[Math.floor(Math.random() * (free.length || SLOTS.length))];
+  },
   subscribe(fn) {
     channel?.addEventListener('message', e => fn(e.data));
     // Fallback for browsers without BroadcastChannel (other tabs only).

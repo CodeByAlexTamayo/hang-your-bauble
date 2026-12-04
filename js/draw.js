@@ -1,4 +1,8 @@
-import { COLORS, PENS, Store } from './shared.js';
+import { COLORS, PENS, SLOTS, Store, sendToScreen } from './shared.js';
+
+// Opened from the big screen's QR code: send through the relay to that screen.
+// Without ?t= (e.g. inside the prototype page) it works locally in this browser.
+const TOPIC = new URLSearchParams(location.search).get('t');
 
 const $ = (id) => document.getElementById(id);
 const app = $('app'), ball = $('ball'), pad = $('pad'), hint = $('hint');
@@ -12,7 +16,8 @@ let slot = null, strokes = [], cleared = null, pen = null, size = 'thin', curren
 
 // ---------- Setup ----------
 function start() {
-  slot = Store.reserve();
+  // The big screen decides the final spot; the phone only needs a colour.
+  slot = TOPIC ? SLOTS[Math.floor(Math.random() * SLOTS.length)] : Store.reserve();
   sent = false;
   if (!slot) { app.dataset.view = 'full'; return; }
   strokes = []; cleared = null;
@@ -145,14 +150,35 @@ btnSend.addEventListener('click', async () => {
   const img = exportImage(), name = $('name').value.trim();
   sessionStorage.setItem('hyb-name', name);
   navigator.vibrate?.(12);
-  app.dataset.view = 'sending';
-  await new Promise(r => setTimeout(r, 650));
-  Store.hang(slot.id, img, name);
+
+  if (TOPIC) {
+    const label = btnSend.querySelector('.label');
+    label.textContent = 'Sending…';
+    btnSend.disabled = true;
+    try {
+      const blob = await (await fetch(img)).blob();
+      await Promise.all([
+        sendToScreen(TOPIC, blob, { name, color: slot.color }),
+        new Promise(r => setTimeout(r, 300)),
+      ]);
+    } catch (err) {
+      sent = false;
+      btnSend.disabled = false;
+      label.textContent = 'Could not send. Tap to try again';
+      return;
+    }
+    app.dataset.view = 'sending';
+    await new Promise(r => setTimeout(r, 650));
+  } else {
+    app.dataset.view = 'sending';
+    await new Promise(r => setTimeout(r, 650));
+    Store.hang(slot.id, img, name);
+  }
   $('preview').src = img;
   app.dataset.view = 'done';
 });
 
 $('again').addEventListener('click', start);
-addEventListener('pagehide', () => { if (slot && !sent) Store.release(slot.id); });
+addEventListener('pagehide', () => { if (slot && !sent && !TOPIC) Store.release(slot.id); });
 
 start();

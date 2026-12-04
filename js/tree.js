@@ -1,4 +1,4 @@
-import { BAUBLES, SLOTS, Store, COLORS } from './shared.js';
+import { BAUBLES, SLOTS, Store, COLORS, screenTopic, listenForBaubles } from './shared.js';
 import { buildBackground, buildScene, el } from './art.js';
 import { createTitle } from './title.js';
 
@@ -32,7 +32,8 @@ setTimeout(showSteps, 5000);
 setInterval(showSteps, 28000);
 
 // ---------- QR code ----------
-const drawUrl = new URL('draw.html', location.href).href;
+const topic = screenTopic();
+const drawUrl = new URL('draw.html?t=' + topic, location.href).href;
 try {
   const qr = qrcode(0, 'M');
   qr.addData(drawUrl);
@@ -182,6 +183,13 @@ Store.subscribe(msg => {
   if (msg.type === 'hung') queue = queue.then(() => arrive(msg.id));
   else renderAll();
 });
+
+// Baubles sent from real phones (scanned QR code) arrive through the relay.
+const live = document.getElementById('live');
+listenForBaubles(topic, ({ img, name, color }) => {
+  const id = Store.place(img, name, color);
+  queue = queue.then(() => arrive(id));
+}, (status) => { live.dataset.status = status; });
 
 // Double-click anywhere for full screen (for the event screen).
 document.addEventListener('dblclick', () => {
