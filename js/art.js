@@ -30,10 +30,34 @@ function arrow(g, x1, y1, x2, y2) {
   el('path', { d: `M${x1} ${y1}L${x2} ${y2}M${p(0.45)}L${x2} ${y2}L${p(-0.45)}`, stroke: C.green, 'stroke-width': 1.6, fill: 'none' }, g);
 }
 
-export function buildScene(svg) {
-  // Black diagonal band
+// Background layer: white, the black band and a quiet geometric field.
+export function buildBackground(svg) {
+  el('rect', { width: 1920, height: 1080, fill: '#fff' }, svg);
   el('polygon', { points: '0,745 1875,0 1920,0 1920,190 848,1080 78,1080 0,1027', fill: C.band }, svg);
 
+  const geo = el('g', { class: 'geo' }, svg);
+  // A loose grid of plus marks (the card's motif), deterministic so it never jumps.
+  const plus = el('g', { class: 'geo-plus' }, geo);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let gx = 80; gx < 1920; gx += 160) {
+    for (let gy = 60; gy < 1080; gy += 150) {
+      if (rnd() > 0.34) continue;
+      const s = 9 + rnd() * 8, x = gx + (rnd() - 0.5) * 60, y = gy + (rnd() - 0.5) * 60;
+      el('path', { d: `M${x - s} ${y}H${x + s}M${x} ${y - s}V${y + s}`, stroke: rnd() > 0.5 ? C.green : '#9AA3A6', 'stroke-width': 2, fill: 'none' }, plus);
+    }
+  }
+  // Empty bauble outlines and tree-tier triangles, very light.
+  const shapes = el('g', { class: 'geo-shapes', fill: 'none', 'stroke-width': 2 }, geo);
+  el('circle', { cx: 190, cy: 560, r: 120, stroke: '#D4DDE0' }, shapes);
+  el('circle', { cx: 1660, cy: 470, r: 70, stroke: '#3a3d3a' }, shapes);
+  el('circle', { cx: 1470, cy: 140, r: 44, stroke: C.green, opacity: 0.6 }, shapes);
+  el('polygon', { points: '420,860 500,1000 340,1000', stroke: '#3a3d3a' }, shapes);
+  el('polygon', { points: '1560,860 1640,1000 1480,1000', stroke: '#D4DDE0' }, shapes);
+  el('polygon', { points: '1180,250 1230,338 1130,338', stroke: '#3a3d3a' }, shapes);
+}
+
+export function buildScene(svg) {
   const deco = el('g', { class: 'sparkles' }, svg);
   cross(deco, 552, 234, 62, C.green);
   cross(deco, 1222, 144, 65, C.black);
@@ -73,9 +97,10 @@ export function buildScene(svg) {
   const nodes = {};
   for (const b of BAUBLES) {
     const g = el('g', { class: 'bauble' + (b.open ? ' open' : ''), 'data-id': b.id, transform: `translate(${b.x} ${b.y})` }, layer);
-    el('circle', { r: b.r, fill: C[b.color] }, g);
-    nodes[b.id] = g;
+    const inner = el('g', { class: 'inner' }, g); // animated part (wobble), keeps the position untouched
+    el('circle', { r: b.r, fill: C[b.color] }, inner);
+    nodes[b.id] = inner;
   }
   const fx = el('g', { class: 'fx' }, svg);
-  return { nodes, fx };
+  return { nodes, fx, star };
 }

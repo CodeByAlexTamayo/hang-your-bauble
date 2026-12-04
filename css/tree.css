@@ -2,6 +2,7 @@
   --green: #93C63F;
   --ink: #1D1E1A;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; background: #fff; overflow: hidden; }
@@ -13,46 +14,76 @@ body { display: grid; place-items: center; font-family: Montserrat, system-ui, s
   width: min(100vw, calc(100vh * 16 / 9));
   aspect-ratio: 16 / 9;
   container-type: inline-size;
+  isolation: isolate;
+  background: #fff;
+  overflow: hidden;
 }
-#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* Idle life: the star and sparkles breathe slowly. */
+/* ---------- Geometric field ---------- */
+.geo-plus { animation: drift 46s ease-in-out infinite alternate; }
+.geo-shapes { animation: drift 60s ease-in-out infinite alternate-reverse; }
+@keyframes drift { to { transform: translate(26px, -18px); } }
+
+/* ---------- Big kinetic title ---------- */
+.title {
+  position: absolute; inset: 1.4cqw 3cqw auto 3cqw;
+  display: flex; flex-direction: column;
+  color: #fff; mix-blend-mode: difference;   /* black on white, white on the black band */
+  font-weight: 800; line-height: 0.92; letter-spacing: -0.045em;
+  pointer-events: none; user-select: none;
+}
+.title .line { overflow: hidden; white-space: nowrap; padding: 0.04em 0.02em 0.1em; }
+.title .line:nth-child(2) { align-self: flex-end; }
+.title .ch { display: inline-block; will-change: transform; }
+.title .sp { display: inline-block; width: 0.26em; }
+
+/* ---------- Idle life ---------- */
 .sparkle { animation: twinkle 3.2s ease-in-out infinite; }
 .sparkles path:nth-child(2) { animation-delay: -1.6s; }
 .star-core { animation: twinkle 2.6s ease-in-out infinite; }
 @keyframes twinkle { 50% { opacity: 0.35; } }
 
 .bauble image { pointer-events: none; }
+.inner { transform-box: fill-box; transform-origin: center; }
 
-/* QR card — sits where the grey box is in the layout file */
+/* ---------- QR card (where the grey box is in the layout file) ---------- */
 .qr-card {
-  position: absolute;
-  left: 78.4%;
-  bottom: 3.6%;
-  width: 18.4%;
-  padding: 1.1cqw 1.1cqw 1cqw;
-  background: #fff;
-  border: 0.16cqw solid var(--ink);
-  text-align: left;
+  position: absolute; left: 78.4%; bottom: 3.6%; width: 18.4%;
+  padding: 1.1cqw 1.1cqw 1cqw; background: #fff; border: 0.16cqw solid var(--ink);
+  z-index: 2;
 }
-.eyebrow {
-  font-size: 0.62cqw; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--ink); opacity: 0.6; margin-bottom: 0.7cqw;
-}
+.eyebrow { font-size: 0.62cqw; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; margin-bottom: 0.7cqw; }
 .qr { width: 100%; aspect-ratio: 1; }
 .qr svg { width: 100%; height: 100%; display: block; }
-.qr-card h1 { font-size: 1.25cqw; font-weight: 700; line-height: 1.15; margin-top: 0.8cqw; letter-spacing: -0.01em; }
+.qr-card h1 { font-size: 1.25cqw; font-weight: 700; line-height: 1.15; margin-top: 0.8cqw; letter-spacing: -0.01em; min-height: 2.3em; }
+.qr-card h1.swap { animation: swap 600ms var(--ease-out); }
+@keyframes swap { from { opacity: 0; transform: translateY(0.4cqw); filter: blur(2px); } }
 .lead { font-size: 0.72cqw; line-height: 1.45; margin-top: 0.35cqw; opacity: 0.75; }
 .count { margin-top: 0.9cqw; }
 .count p { font-size: 0.66cqw; margin-top: 0.4cqw; font-variant-numeric: tabular-nums; opacity: 0.75; }
-.count strong { font-weight: 700; opacity: 1; }
+.count strong { font-weight: 700; }
 .bar { height: 0.32cqw; background: #E7ECED; overflow: hidden; }
-.bar span { display: block; height: 100%; width: 100%; background: var(--green); transform-origin: left; transform: scaleX(0); transition: transform 900ms var(--ease-out); }
+.bar span { display: block; height: 100%; background: var(--green); transform-origin: left; transform: scaleX(0); transition: transform 900ms var(--ease-out); }
 
-/* Flying bauble (arrival) */
-.flyer, .burst, .ring { transform-box: view-box; transform-origin: 0 0; }
-.caption { font-family: Montserrat, system-ui, sans-serif; }
+/* ---------- Headline <-> "how it works" steps, swapping inside the card ---------- */
+.swapper { display: grid; margin-top: 0.8cqw; }
+.pane { grid-area: 1 / 1; transition: opacity 350ms var(--ease-out), transform 450ms var(--ease-out), filter 350ms ease; }
+.pane-text h1 { margin-top: 0; }
+.steps { list-style: none; padding: 0; display: grid; gap: 0.45cqw; align-content: start; opacity: 0; pointer-events: none; }
+.steps li { display: flex; align-items: center; gap: 0.6cqw; font-size: 0.9cqw; font-weight: 700; opacity: 0; transform: translateY(0.4cqw); transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); }
+.steps b { width: 1.45cqw; height: 1.45cqw; border-radius: 50%; background: var(--green); display: grid; place-items: center; font-size: 0.72cqw; flex: none; }
+.swapper.steps-on .pane-text { opacity: 0; transform: translateY(-0.4cqw); filter: blur(2px); }
+.swapper.steps-on .steps { opacity: 1; }
+.swapper.steps-on .steps li { opacity: 1; transform: none; }
+.swapper.steps-on .steps li:nth-child(1) { transition-delay: 120ms; }
+.swapper.steps-on .steps li:nth-child(2) { transition-delay: 200ms; }
+.swapper.steps-on .steps li:nth-child(3) { transition-delay: 290ms; }
+
+/* ---------- Arrival pieces ---------- */
+.anim { transform-box: view-box; transform-origin: 0 0; }
+.unfold { transform-box: fill-box; transform-origin: 50% 0%; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sparkle, .star-core { animation: none; }
+  .sparkle, .star-core, .geo-plus, .geo-shapes { animation: none; }
 }

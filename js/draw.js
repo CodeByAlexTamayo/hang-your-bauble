@@ -19,7 +19,7 @@ function start() {
   ball.style.setProperty('--ball', COLORS[slot.color]);
   ball.style.background = COLORS[slot.color];
   ball.dataset.color = slot.color;
-  $('sub').textContent = `Your bauble is ${NAMES[slot.color]}. Draw inside it with your finger.`;
+  $('sub').textContent = `A wish or a feeling: draw it on your ${NAMES[slot.color]} bauble with your finger.`;
   buildPens(PENS[slot.color]);
   hint.classList.remove('gone');
   $('name').value = sessionStorage.getItem('hyb-name') || '';

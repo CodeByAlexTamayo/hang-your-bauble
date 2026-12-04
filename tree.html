@@ -6,18 +6,32 @@
 <title>Hang your bauble · Tree</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tree.css">
 </head>
 <body>
   <main class="stage" id="stage">
-    <svg id="scene" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Christmas tree decorated by guests"></svg>
+    <!-- Layer 1: white, band, geometric field -->
+    <svg id="bg" class="layer" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <!-- Layer 2: the big moving title (inverts where it crosses the band) -->
+    <div class="title" id="title" aria-live="polite"></div>
+    <!-- Layer 3: trees, star, baubles, arrivals -->
+    <svg id="scene" class="layer" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Christmas tree decorated by guests"></svg>
 
     <aside class="qr-card" aria-label="Join in">
       <p class="eyebrow">Scan with your phone</p>
       <div class="qr" id="qr" aria-hidden="true"></div>
-      <h1>Hang your bauble</h1>
-      <p class="lead">Draw on it with your finger and watch it land on the tree.</p>
+      <div class="swapper" id="swapper">
+        <div class="pane pane-text">
+          <h1 id="card-title">What's your Christmas wish?</h1>
+          <p class="lead">Draw it on a bauble and watch it land on the tree.</p>
+        </div>
+        <ol class="pane steps">
+          <li><b>1</b><span>Scan the code</span></li>
+          <li><b>2</b><span>Draw your wish</span></li>
+          <li><b>3</b><span>Watch it land</span></li>
+        </ol>
+      </div>
       <div class="count">
         <div class="bar"><span id="bar"></span></div>
         <p><strong id="filled">0</strong> of <span id="total">0</span> baubles hung</p>
