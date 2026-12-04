@@ -88,93 +88,44 @@ function burst(b) {
   ], { duration: 1800, iterations: 5, easing: EASE_OUT }).finished.then(() => ring.remove());
 }
 
-function ripple(b) {
-  // The other baubles wobble outwards from the landing spot, like the tree is happy.
-  for (const o of BAUBLES) {
-    if (o.id === b.id) continue;
-    const d = Math.hypot(o.x - b.x, o.y - b.y);
-    if (d > 560) continue;
-    nodes[o.id].animate([
-      { transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(0.95)' }, { transform: 'scale(1)' },
-    ], { duration: 560, delay: d * 0.9, easing: 'ease-in-out' });
-  }
-  star.style.transformBox = 'view-box';
-  star.style.transformOrigin = '816px 207px';
-  star.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07) rotate(4deg)' }, { transform: 'scale(1)' }],
-    { duration: 700, delay: Math.hypot(816 - b.x, 207 - b.y) * 0.9, easing: 'ease-in-out' });
-}
-
-// ---------- Arrival: string, unfold, swing, land ----------
-const R = 150;           // size of the bauble while it is presented
-const PIVOT = -12;       // the string hangs from just above the screen
-const CAP_TOP = -R - 40; // where the string meets the cap (in bauble units)
+// ---------- Arrival: falls in from above, shows itself, then settles in its spot ----------
+const SHOW = { x: 330, y: 400, r: 150 }; // white area at the left, under the title
 
 async function arrive(id) {
   const b = byId[id], data = Store.state().filled[id];
   if (!b || !data) return;
-  const thanks = data.name ? ['Danke,', data.name + '!'] : ['Danke', 'schön!'];
+  title.moment(data.name ? ['Danke,', data.name + '!'] : ['Danke', 'schön!'], 4800);
 
   if (reduced) {
     setDrawing(id, data.img);
     nodes[id].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600 });
-    title.moment(thanks);
-    updateCount();
+    burst(b); updateCount();
     return;
   }
 
-  const heroY = 430, startY = PIVOT - CAP_TOP;
-  const len = (cy, s = 1) => Math.max(0, cy + CAP_TOP * s - PIVOT); // visible string length
+  const S = SHOW.r / b.r;
+  const flyer = el('g', { class: 'anim' }, fx);
+  el('image', { href: data.img, x: -b.r, y: -b.r, width: b.r * 2, height: b.r * 2 }, flyer);
 
-  // Build the hanging bauble: string, cap with loop, and the drawing.
-  const swing = el('g', { class: 'anim' }, fx);
-  swing.style.transformOrigin = `${b.x}px ${PIVOT}px`;
-  const L = 1200;
-  const string = el('path', { d: `M${b.x} ${PIVOT}V${PIVOT + L}`, stroke: COLORS.green, 'stroke-width': 3, fill: 'none' }, swing);
-  string.style.strokeDasharray = `${L} ${L}`;
-  string.style.strokeDashoffset = L - len(startY);
-  const drop = el('g', { class: 'anim' }, swing);
-  drop.style.transform = T(b.x, startY);
-  const cap = el('g', {}, drop);
-  el('path', { d: `M-15 ${-R - 26}a15 14 0 0 1 30 0`, stroke: COLORS.black, 'stroke-width': 5, fill: 'none' }, cap);
-  el('rect', { x: -34, y: -R - 27, width: 68, height: 32, rx: 4, fill: COLORS.black }, cap);
-  const unfold = el('g', { class: 'unfold' }, drop);
-  el('image', { href: data.img, x: -R, y: -R, width: R * 2, height: R * 2 }, unfold);
-  unfold.style.transform = 'scaleY(0.05)';
+  // Falls gently from above the screen, sways, rests, then glides in an arc to its spot.
+  const midX = (SHOW.x + b.x) / 2, midY = Math.min(SHOW.y, b.y) - 120;
+  await flyer.animate([
+    { offset: 0, transform: T(SHOW.x, -SHOW.r - 40, S, -10), opacity: 0, easing: EASE_OUT },
+    { offset: 0.06, opacity: 1 },
+    { offset: 0.2, transform: T(SHOW.x, SHOW.y + 14, S, 4), easing: 'ease-in-out' },
+    { offset: 0.3, transform: T(SHOW.x, SHOW.y, S, -2), easing: 'ease-in-out' },
+    { offset: 0.5, transform: T(SHOW.x, SHOW.y + 4, S, 1.5), easing: EASE_IN_OUT },
+    { offset: 0.74, transform: T(midX, midY, S * 0.42 + 0.58, -6), easing: EASE_IN_OUT },
+    { offset: 0.9, transform: T(b.x, b.y, 1.18, 0), easing: 'ease-out' },
+    { offset: 0.95, transform: T(b.x, b.y, 0.94, 0), easing: 'ease-in-out' },
+    { offset: 1, transform: T(b.x, b.y, 1, 0), opacity: 1 },
+  ], { duration: 4600, fill: 'forwards' }).finished;
 
-  // 1. String and folded bauble come down together.
-  const d1 = 900;
-  string.animate([{ strokeDashoffset: L - len(startY) }, { strokeDashoffset: L - len(heroY) }], { duration: d1, easing: EASE_OUT, fill: 'forwards' });
-  await drop.animate([{ transform: T(b.x, startY) }, { transform: T(b.x, heroY) }], { duration: d1, easing: EASE_OUT, fill: 'forwards' }).finished;
-
-  // 2. It unfolds downwards, revealing the drawing.
-  title.moment(thanks, 4600);
-  const unf = unfold.animate([
-    { transform: 'scaleY(0.05)' }, { transform: 'scaleY(1.06)', offset: 0.7 }, { transform: 'scaleY(1)' },
-  ], { duration: 750, easing: EASE_OUT, fill: 'forwards' });
-
-  // 3. ...and swings from the string like a real bauble, settling down.
-  const sw = swing.animate([
-    { transform: 'rotate(0deg)' }, { transform: 'rotate(5.5deg)' }, { transform: 'rotate(-4deg)' },
-    { transform: 'rotate(2.6deg)' }, { transform: 'rotate(-1.5deg)' }, { transform: 'rotate(0.7deg)' }, { transform: 'rotate(0deg)' },
-  ], { duration: 2600, delay: 250, easing: 'ease-in-out', fill: 'forwards' });
-  await Promise.all([unf.finished, sw.finished]);
-  await wait(250);
-
-  // 4. It lowers into its spot on the tree and shrinks to size.
-  const s = b.r / R, d4 = 1150;
-  string.animate([{ strokeDashoffset: L - len(heroY) }, { strokeDashoffset: L - len(b.y, s) }], { duration: d4, easing: EASE_IN_OUT, fill: 'forwards' });
-  cap.animate([{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], { duration: d4, fill: 'forwards' });
-  await drop.animate([{ transform: T(b.x, heroY) }, { transform: T(b.x, b.y, s) }], { duration: d4, easing: EASE_IN_OUT, fill: 'forwards' }).finished;
-
-  // 5. Land: the drawing takes its place, the string pulls back up, the tree reacts.
   setDrawing(id, data.img);
-  drop.remove();
+  flyer.remove();
   burst(b);
-  ripple(b);
   updateCount();
-  await string.animate([{ strokeDashoffset: L - len(b.y, s) }, { strokeDashoffset: L }], { duration: 650, easing: EASE_IN_OUT, fill: 'forwards' }).finished;
-  swing.remove();
-  await wait(600);
+  await wait(500);
 }
 
 // One arrival at a time, in order.

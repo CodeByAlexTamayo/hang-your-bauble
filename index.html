@@ -80,7 +80,7 @@
   </section>
 
 <script type="module">
-  import { SLOTS, Store, COLORS, PENS } from './js/shared.js';
+  import { ORDER, Store, COLORS, PENS } from './js/shared.js';
 
   // Sample drawings so the tree can be seen half decorated.
   function sample(color) {
@@ -100,7 +100,7 @@
 
   document.getElementById('sample').addEventListener('click', () => {
     const s = Store.state();
-    const free = SLOTS.filter(b => !s.filled[b.id] && !s.reserved[b.id]).sort(() => Math.random() - 0.5).slice(0, 3);
+    const free = ORDER.filter(b => !s.filled[b.id] && !s.reserved[b.id]).slice(0, 3);
     free.forEach((b, i) => setTimeout(() => Store.hang(b.id, sample(b.color), ['Anna', 'Jonas', 'Mia', 'Lukas', ''][Math.floor(Math.random()*5)]), i * 300));
   });
   document.getElementById('reset').addEventListener('click', () => {

@@ -45,6 +45,15 @@ export const BAUBLES = RAW.map(([color, x, y, r], i) => ({
 }));
 export const SLOTS = BAUBLES.filter(b => b.open);
 
+// Fill order: the big tree first, from the bottom row upwards (bigger baubles
+// first within a row), then the small tree the same way.
+const BIG_TREE = (b) => b.x < 1060;
+const rowThenSize = (a, b) => (b.y - a.y) || (b.r - a.r);
+export const ORDER = [
+  ...SLOTS.filter(BIG_TREE).sort(rowThenSize),
+  ...SLOTS.filter(b => !BIG_TREE(b)).sort(rowThenSize),
+];
+
 // ---------- Phone -> big screen relay (prototype) ----------
 // ntfy.sh is a free public message relay: no account needed. Each big screen
 // gets its own random channel name, carried in the QR code (?t=...).
@@ -111,20 +120,17 @@ export const Store = {
   reserve() {
     const s = read(), now = Date.now();
     for (const [id, t] of Object.entries(s.reserved)) if (now - t > RESERVE_MS) delete s.reserved[id];
-    const free = SLOTS.filter(b => !s.filled[b.id] && !s.reserved[b.id]);
-    if (!free.length) { write(s); return null; }
-    const slot = free[Math.floor(Math.random() * free.length)];
+    const slot = ORDER.find(b => !s.filled[b.id] && !s.reserved[b.id]);
+    if (!slot) { write(s); return null; }
     s.reserved[slot.id] = now; write(s);
     return slot;
   },
   release(id) { const s = read(); delete s.reserved[id]; write(s); },
-  // Big screen side: put an incoming drawing on a free bauble, preferring its own colour.
+  // Big screen side: put an incoming drawing on the next free bauble in ORDER.
   // When the tree is full, the oldest drawing makes room.
-  place(img, name, color) {
+  place(img, name) {
     const s = read();
-    const free = SLOTS.filter(b => !s.filled[b.id]);
-    const same = free.filter(b => b.color === color);
-    let slot = (same.length ? same : free)[Math.floor(Math.random() * (same.length || free.length))];
+    let slot = ORDER.find(b => !s.filled[b.id]);
     if (!slot) {
       const oldest = Object.entries(s.filled).sort((a, b) => a[1].t - b[1].t)[0][0];
       slot = SLOTS.find(b => b.id === oldest);
