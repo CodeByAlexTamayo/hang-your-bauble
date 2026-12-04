@@ -1,0 +1,4 @@
+# Source artwork and the card stay private
+Assets/
+.claude/
+*.pdf

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hang your bauble · Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --green: #93C63F; --ink: #1D1E1A; --muted: #5d6163; --bg: #F2F4F3; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Montserrat, system-ui, sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  header { max-width: 1440px; margin: 0 auto; padding: 32px 32px 0; display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+  .intro { font-size: 15px; line-height: 1.5; color: var(--muted); margin-top: 6px; max-width: 62ch; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions a, .actions button {
+    font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--ink); cursor: pointer;
+    height: 38px; padding: 0 14px; border-radius: 10px; border: 0; background: #fff; box-shadow: inset 0 0 0 1px #D9DEE0;
+    display: inline-flex; align-items: center; transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
+  }
+  .actions a:active, .actions button:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .actions a:hover, .actions button:hover { box-shadow: inset 0 0 0 1px var(--ink); } }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 28px 32px 40px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; }
+  figure { display: grid; gap: 12px; }
+  figcaption { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  figcaption b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; }
+
+  .screen { background: #111; border-radius: 18px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 24px 48px -24px rgba(0,0,0,.35); }
+  .screen iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #fff; }
+  .phone { width: 340px; height: 700px; background: #111; border-radius: 52px; padding: 12px; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 24px 48px -24px rgba(0,0,0,.35); }
+  .phone::before { content: ""; position: absolute; top: 22px; left: 50%; translate: -50% 0; width: 96px; height: 26px; background: #111; border-radius: 20px; z-index: 1; }
+  .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 40px; background: #fff; display: block; }
+
+  .notes { max-width: 1440px; margin: 0 auto; padding: 0 32px 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .note { background: #fff; border-radius: 14px; padding: 18px 20px; }
+  .note h2 { font-size: 14px; font-weight: 700; }
+  .note p { font-size: 13px; line-height: 1.55; color: var(--muted); margin-top: 6px; }
+
+  @media (max-width: 1100px) {
+    main { grid-template-columns: 1fr; justify-items: center; }
+    main figure:first-child { width: 100%; }
+    .notes { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">Prototype · first draft</p>
+      <h1>Hang your bauble</h1>
+      <p class="intro">Draw on the phone on the right and tap “Hang it on the tree”. Your bauble appears big on the screen, then floats onto the tree.</p>
+    </div>
+    <div class="actions">
+      <button id="sample" type="button">Add sample baubles</button>
+      <button id="reset" type="button">Empty the tree</button>
+      <a href="tree.html" target="_blank" rel="noopener">Open big screen ↗</a>
+      <a href="draw.html" target="_blank" rel="noopener">Open phone page ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <figure>
+      <figcaption><b>1</b> Big screen · projector or TV, 16:9</figcaption>
+      <div class="screen"><iframe src="tree.html" title="Big screen with the Christmas tree"></iframe></div>
+    </figure>
+    <figure>
+      <figcaption><b>2</b> Guest's phone · opened from the QR code</figcaption>
+      <div class="phone"><iframe id="phone" src="draw.html?mock" title="Phone drawing page"></iframe></div>
+    </figure>
+  </main>
+
+  <section class="notes">
+    <div class="note"><h2>Every bauble is one guest</h2><p>Each scan reserves one free black, purple or grey bauble. The phone shows that colour, so the drawing replaces exactly the bauble it belongs to.</p></div>
+    <div class="note"><h2>Pens that always show</h2><p>White, black and green, minus the one that matches the bauble. A black bauble never gets a black pen.</p></div>
+    <div class="note"><h2>Prototype limits</h2><p>This draft syncs only inside one browser. Real phones need a shared backend, which is the next step.</p></div>
+  </section>
+
+<script type="module">
+  import { SLOTS, Store, COLORS, PENS } from './js/shared.js';
+
+  // Sample drawings so the tree can be seen half decorated.
+  function sample(color) {
+    const px = 384, c = document.createElement('canvas'); c.width = c.height = px;
+    const x = c.getContext('2d');
+    x.beginPath(); x.arc(px/2, px/2, px/2, 0, Math.PI*2); x.clip();
+    x.fillStyle = COLORS[color]; x.fillRect(0, 0, px, px);
+    const pens = PENS[color], pick = () => COLORS[pens[Math.floor(Math.random()*pens.length)]];
+    x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 16;
+    const kind = Math.floor(Math.random()*4);
+    if (kind === 0) { for (let i = 0; i < 4; i++) { x.strokeStyle = pick(); x.beginPath(); for (let k = 0; k <= 8; k++) x.lineTo(k*px/8, 70 + i*80 + (k%2 ? -22 : 22)); x.stroke(); } }
+    if (kind === 1) { for (let i = 0; i < 26; i++) { x.fillStyle = pick(); x.beginPath(); x.arc(Math.random()*px, Math.random()*px, 10 + Math.random()*16, 0, Math.PI*2); x.fill(); } }
+    if (kind === 2) { x.strokeStyle = pick(); x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, r = i%2 ? 50 : 125; x.lineTo(px/2 + r*Math.cos(a), px/2 + r*Math.sin(a)); } x.closePath(); x.stroke(); }
+    if (kind === 3) { x.strokeStyle = pick(); x.beginPath(); x.arc(px/2-45, px/2-30, 18, 0, 7); x.stroke(); x.beginPath(); x.arc(px/2+45, px/2-30, 18, 0, 7); x.stroke(); x.beginPath(); x.arc(px/2, px/2+10, 90, 0.2*Math.PI, 0.8*Math.PI); x.stroke(); }
+    return c.toDataURL('image/png');
+  }
+
+  document.getElementById('sample').addEventListener('click', () => {
+    const s = Store.state();
+    const free = SLOTS.filter(b => !s.filled[b.id] && !s.reserved[b.id]).sort(() => Math.random() - 0.5).slice(0, 3);
+    free.forEach((b, i) => setTimeout(() => Store.hang(b.id, sample(b.color), ['Anna', 'Jonas', 'Mia', 'Lukas', ''][Math.floor(Math.random()*5)]), i * 300));
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    Store.reset();
+    document.getElementById('phone').contentWindow.location.reload();
+  });
+</script>
+</body>
+</html>

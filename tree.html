@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hang your bauble · Tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tree.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <svg id="scene" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Christmas tree decorated by guests"></svg>
+
+    <aside class="qr-card" aria-label="Join in">
+      <p class="eyebrow">Scan with your phone</p>
+      <div class="qr" id="qr" aria-hidden="true"></div>
+      <h1>Hang your bauble</h1>
+      <p class="lead">Draw on it with your finger and watch it land on the tree.</p>
+      <div class="count">
+        <div class="bar"><span id="bar"></span></div>
+        <p><strong id="filled">0</strong> of <span id="total">0</span> baubles hung</p>
+      </div>
+    </aside>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script type="module" src="js/tree.js"></script>
+</body>
+</html>

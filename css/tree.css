@@ -1,0 +1,58 @@
+:root {
+  --green: #93C63F;
+  --ink: #1D1E1A;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #fff; overflow: hidden; }
+body { display: grid; place-items: center; font-family: Montserrat, system-ui, sans-serif; color: var(--ink); }
+
+/* The stage keeps the 16:9 artwork and scales everything inside it. */
+.stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+}
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Idle life: the star and sparkles breathe slowly. */
+.sparkle { animation: twinkle 3.2s ease-in-out infinite; }
+.sparkles path:nth-child(2) { animation-delay: -1.6s; }
+.star-core { animation: twinkle 2.6s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: 0.35; } }
+
+.bauble image { pointer-events: none; }
+
+/* QR card — sits where the grey box is in the layout file */
+.qr-card {
+  position: absolute;
+  left: 78.4%;
+  bottom: 3.6%;
+  width: 18.4%;
+  padding: 1.1cqw 1.1cqw 1cqw;
+  background: #fff;
+  border: 0.16cqw solid var(--ink);
+  text-align: left;
+}
+.eyebrow {
+  font-size: 0.62cqw; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink); opacity: 0.6; margin-bottom: 0.7cqw;
+}
+.qr { width: 100%; aspect-ratio: 1; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.qr-card h1 { font-size: 1.25cqw; font-weight: 700; line-height: 1.15; margin-top: 0.8cqw; letter-spacing: -0.01em; }
+.lead { font-size: 0.72cqw; line-height: 1.45; margin-top: 0.35cqw; opacity: 0.75; }
+.count { margin-top: 0.9cqw; }
+.count p { font-size: 0.66cqw; margin-top: 0.4cqw; font-variant-numeric: tabular-nums; opacity: 0.75; }
+.count strong { font-weight: 700; opacity: 1; }
+.bar { height: 0.32cqw; background: #E7ECED; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 100%; background: var(--green); transform-origin: left; transform: scaleX(0); transition: transform 900ms var(--ease-out); }
+
+/* Flying bauble (arrival) */
+.flyer, .burst, .ring { transform-box: view-box; transform-origin: 0 0; }
+.caption { font-family: Montserrat, system-ui, sans-serif; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkle, .star-core { animation: none; }
+}
