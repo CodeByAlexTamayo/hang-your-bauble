@@ -142,6 +142,15 @@ listenForBaubles(topic, ({ img, name, color }) => {
   queue = queue.then(() => arrive(id));
 }, (status) => { live.dataset.status = status; });
 
+// Shift + R: empty the tree and start again (asks first, so it can't happen by accident).
+document.addEventListener('keydown', (e) => {
+  if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'r') return;
+  e.preventDefault();
+  if (!confirm('Empty the tree and start again?')) return;
+  Store.reset();
+  renderAll();
+});
+
 // Double-click anywhere for full screen (for the event screen).
 document.addEventListener('dblclick', () => {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
